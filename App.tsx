@@ -1,20 +1,46 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { NavigationContainer } from "@react-navigation/native";
+
+import {
+  onAuthStateChanged,
+  User,
+} from "firebase/auth";
+
+import { useEffect, useState } from "react";
+
+import LoginScreen from "./screens/LoginScreen";
+
+import DrawerRoutes from "./navigation/DrawerRoutes";
+
+import { auth } from "./services/firebase";
 
 export default function App() {
+  const [usuario, setUsuario] =
+    useState<User | null>(null);
+
+  const [loading, setLoading] =
+    useState(true);
+
+  useEffect(() => {
+    const unsubscribe =
+      onAuthStateChanged(auth, (user) => {
+        setUsuario(user);
+        setLoading(false);
+      });
+
+    return unsubscribe;
+  }, []);
+
+  if (loading) {
+    return null;
+  }
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <NavigationContainer>
+      {usuario ? (
+        <DrawerRoutes />
+      ) : (
+        <LoginScreen />
+      )}
+    </NavigationContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
